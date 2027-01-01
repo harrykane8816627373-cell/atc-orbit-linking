@@ -1,0 +1,397 @@
+% !TEX program = xelatex
+\documentclass[UTF8,12pt,a4paper,scheme=plain,fontset=fandol]{ctexart}
+\usepackage[inner=23mm,outer=23mm,top=23mm,bottom=23mm,headheight=25pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm,booktabs,array}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}[Scale=MatchLowercase]
+\setmonofont{Latin Modern Mono}[Scale=0.90]
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{xcolor,fancyhdr,lastpage,enumitem}
+\definecolor{ink}{HTML}{162F43}
+\definecolor{sea}{HTML}{006960}
+\definecolor{ochre}{HTML}{A7461D}
+\definecolor{hint}{HTML}{425E70}
+\definecolor{hair}{HTML}{B4CBC9}
+\definecolor{mist}{HTML}{F0F6F5}
+\usepackage[unicode,colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea,
+pdftitle={素数轨道的模二链接与二次互反律},pdfsubject={算术张量曲线的周期、取半与返回作用},pdfauthor={ATC Orbit Linking · Research note}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{hint}算术张量曲线\quad / \quad 研究笔记}
+\fancyhead[R]{\sffamily\small\color{sea}ORBIT LINKING \quad 01}
+\fancyfoot[L]{\color{hint}\sffamily\footnotesize 素数轨道的模二链接与二次互反律\qquad v1.0}
+\fancyfoot[R]{\color{hint}\sffamily\small \thepage\enspace / \enspace\pageref{LastPage}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{hair}\leaders\hrule height .45pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 0.7pt minus 0.5pt}
+\linespread{1.19}
+\setlist[itemize]{leftmargin=1.55em,itemsep=3pt,topsep=2pt,parsep=0pt}
+\newcommand{\parttitle}[2]{\pdfbookmark[1]{#2}{sec#1}\noindent{\sffamily\bfseries\color{sea}\large #1}\quad{\sffamily\bfseries\color{ink}\LARGE #2}\par\vspace{3pt}}
+\newcommand{\topic}[1]{\par\addvspace{7pt}{\sffamily\bfseries\large\color{sea}#1}\par\nobreak}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\subtle}[1]{\par{\small\color{hint}#1\par}}
+\newcommand{\ruleline}{\par\nointerlineskip{\color{hair}\hrule height .5pt}\vspace{3pt}}
+\newcommand{\band}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\newcommand{\F}{\mathbb F}
+\newcommand{\T}{\mathbb T}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Ocal}{\mathcal O}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\Ccal}{\mathcal C}
+\newcommand{\lk}{\ell}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\linksrc}[2]{\href{https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/I/paper.tex\#L#1}{#2}}
+\newcommand{\finishproof}{\unskip\nobreak\hfill\(\square\)}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\pdfbookmark[1]{问题与结论}{intro}
+{\sffamily\bfseries\fontsize{23}{31}\selectfont 素数轨道的模二链接与二次互反律\par}
+{\large\color{sea}从算术张量曲线的返回时间到二重覆盖的单值作用\par}
+\smallskip
+\ruleline
+\key{问题}\quad
+沿素数 \(q\) 的闭轨道前进一周，在与素数 \(p\) 相关的两层上，究竟回到原层还是换层？
+交换 \(p,q\)，两次观测为什么有时相反？本文把这个问题分成一项交点计算和一项全局延拓检验。
+
+\band{\key{主结论}\quad 设 \(p,q\) 是不同的奇素数。用归一化时间流构造有序配对
+\(\lk(p,q)\in\F_2\)，第一变量给出定向数据，第二变量给出所走的轨道。令
+\(m_r=(r-1)/2\)，则
+\[
+  \lk(p,q)+\lk(q,p)=m_pm_q\pmod 2,\qquad
+  (-1)^{\lk(p,q)}=\leg{q}{p}.
+\]
+前式来自一条区间上的分部求和，后式来自一个有限集合的置换符号。二者合起来即二次互反律。}
+
+\topic{从一张图读出不对称性}
+把每个完整周期缩放为 \(1\)，在时间平移群的前半圈标出 \(p\) 等分点与 \(q\) 等分点。
+取 \(p=7,\ q=3\)，各点的次序如下。
+\begin{center}
+\begin{tikzpicture}[x=27cm,y=1cm,font=\small]
+ \draw[ink,thick,-{Stealth}] (0,0)--(.516,0);
+ \foreach \i in {1,2,3}{
+   \fill[sea] ({\i/7},0) circle (2.7pt);
+   \node[above,sea] at ({\i/7},.09) {\(\i/7\)};
+ }
+ \fill[ochre] (1/3,0) ++(-2.7pt,0) -- ++(2.7pt,3.4pt) -- ++(2.7pt,-3.4pt) -- ++(-2.7pt,-3.4pt) -- cycle;
+ \node[below,ochre] at (1/3,-.10) {\(1/3\)};
+ \foreach \i/\j in {0/0,.5/{1/2}}{
+   \draw[ink] (\i,-.085)--(\i,.085);
+   \node[below] at (\i,-.10) {\(\j\)};
+ }
+ \draw[ochre,line width=1pt] (1/3,.24)--(1/3,.91)--(3/7,.91)--(3/7,.70);
+ \node[above,ochre] at (.381,.92) {\(1/3<3/7\)};
+\end{tikzpicture}
+\end{center}
+在三个绿色圆点中，只有 \(3/7\) 的左侧有橙色菱形，故 \(\lk(7,3)=1\)。
+反过来，菱形左边有两个圆点，故 \(\lk(3,7)=0\)。两种计数合起来恰好遍历三对点。
+第 3 页证明，这个次序计数确实给出换层的奇偶性。
+
+\topic{何种意义下是内禀的}
+\key{周期层。} 第 2 至 4 页只用带时间单位的轨道、整数次数映射和初等有限域运算。
+构造对保时间的流同构自然，无需求出任何二次数域，也不使用高斯和。
+这部分可在缺少曲线其余结构时独立成立。
+
+\key{标记层。} 第 5 至 6 页给出一个只用返回元定义的延拓判据。在预印本给出的有限标记公理下，
+该判据成立，配对等于商栈上同一个等变二重覆盖的返回符号。存在性验证用到原文自带的有限算术标记。
+去掉这些标记后，抽象轨道数据不足以保证延拓。
+
+\subtle{独立研究笔记，附可复算程序。算术张量曲线系列的结构陈述按假设使用。本文不宣称发现新的互反律或验证了该系列的全部构造。}
+\newpage
+
+\parttitle{01}{从返回时间构造定向线}
+设 \(\Ocal_r\) 是时间流 \(\phi_t\) 的一条原始闭轨道。其时间稳定子为
+\(T_r\Z\)，最小正周期 \(T_r=\log r\)。这里只考虑有理基曲线上标记的素数轨道，
+有限位置的范数由 \(r=\exp T_r\) 恢复。时间单位是输入的一部分。若任意改变流速，
+指数化后的数未必为整数，下面的次数映射就没有定义。
+
+\topic{平移群上有零元，轨道上不必选原点}
+轨道 \(\Ocal_r\) 是其平移群 \(C_r=\R/T_r\Z\) 的主齐性空间。前者只给相对位移，
+后者有恒等平移 \(0\)。保持时间方向的归一化
+\[
+ C_r\longrightarrow\T=\R/\Z,\qquad u\longmapsto u/T_r\pmod{\Z}
+\]
+把所有平移群识别到同一个有向圆。写 \([a]x=ax\) 并取
+\[
+       E_p=\ker([p]\colon\T\to\T),\qquad
+       D_p=E_p\cap (0,\tfrac12),\qquad |D_p|=m_p .
+\]
+\(E_p\) 是 \(p\) 个平移，非零者在反射 \(x\mapsto-x\) 下两两成对。每对在 \(D_p\) 中
+恰有一员。在轨道上任意移动初始位置都不影响这些定义。
+
+\topic{一圈运动产生一个置换}
+当 \(q\ne p\) 时，利用第二条轨道的范数定义
+\[
+ A_{p,q}=[\exp T_q]\big|_{E_p}=[q]\big|_{E_p}.
+\]
+它是一个置换。先在 \(\Ocal_q\) 上构造一张 \(p\) 层覆盖。任选起点，
+把 \([0,T_q]\times E_p\) 的两端按
+\((T_q,x)\sim(0,A_{p,q}x)\) 粘合。改变起点只会改变这一模型的平凡化。
+取置换表示的实行列式线 \(\det\R[E_p]\)，得到一个实线丛 \(L_{p|q}\)。
+它的两个方向给出一个二重覆盖。
+
+\band{\key{定义 1}\quad
+令 \(\lk(p,q)\) 是这条线沿正向一圈的定向障碍，即第一 Stiefel--Whitney 类的取值。
+\[
+ \lk(p,q)=\langle w_1(L_{p|q}),[\Ocal_q]\rangle,\qquad
+ (-1)^{\lk(p,q)}=\sgn(A_{p,q}).
+\]
+值为 \(0\) 时一圈保持方向，值为 \(1\) 时一圈反转方向。这里的符号取自实定向线，
+不能把置换矩阵先化到特征二再取行列式，否则会丢失正负号。}
+
+\topic{构造的范围}
+\([q]\) 是平移群的次数映射，流本身作用在轨道上是一族平移。将二者联系起来的规则是
+\(q=e^{T_q}\)。本页先构造各个圆上的覆盖，第 5 页检验它们能否来自同一个全局特征。
+
+若 \(A=\sum a_p[\Ocal_p]\)、\(B=\sum b_q[\Ocal_q]\) 是支集不交的有限模二轨道和，
+定义 \(\lk(A,B)=\sum a_pb_q\lk(p,q)\)。这给出支集不交时的双线性配对。
+对角线上 \([p]|_{E_p}\) 坍缩为零映射，定义不赋予自链接值。
+\newpage
+
+\parttitle{02}{倍二覆盖与切口的交点}
+本节在归一化时间圆上证明置换符号的交点公式。关键在于比较两种取半。
+一种沿开弧连续，另一种在奇阶子群上与所有整数倍映射相容。
+
+\topic{两种取半的差}
+取圆的二重覆盖 \([2]\colon\T\to\T\)，核为 \(\{0,\tfrac12\}\)。在去掉零元的圆上，
+取唯一的代表 \(0<\tilde x<1\)，置 \(s(x)=\tilde x/2\bmod 1\)。
+在 \(E_p\) 上，倍二为自同构，记其逆为 \(h_p\)。对每个非零 \(x\in E_p\)，定义
+\[
+  h_p(x)-s(x)=\frac{b_p(x)}2\quad\text{于 }\T,\qquad b_p(x)\in\F_2.
+\]
+由于 \(s(-x)=\tfrac12-s(x)\)，而 \(h_p(-x)=-h_p(x)\)，有
+\begin{equation}
+        b_p(-x)=b_p(x)+1 . \tag{1}
+\end{equation}
+
+\topic{绕过一次切口恰好换层一次}
+对于 \(x\in D_p\)，沿有向弧 \(0<t<x\) 观察路径 \(t\mapsto qt\bmod1\)。
+每越过一次零元，连续提升与切口截面 \(s\) 的差就多出半圈。交点数为
+\[
+ N_q(x)=\#\{y\in D_q:y<x\}=\lfloor q\tilde x\rfloor .
+\]
+这里 \(D_q\) 中已包含全部可能的交点，因为 \(x<1/2\)。两端没有计入，
+且 \(E_p\cap E_q=\{0\}\)。直接写出提升可得
+\(q s(x)-s(qx)=N_q(x)/2\bmod1\)。把它与 \(h_p(qx)=qh_p(x)\) 相减，
+利用 \(q\) 为奇数，得到
+\begin{equation}
+        b_p(qx)+b_p(x)=N_q(x)\pmod2 . \tag{2}
+\end{equation}
+
+\band{\key{引理 2（交点公式）}\quad
+\(\displaystyle \lk(p,q)=\sum_{x\in D_p}N_q(x)
+=\#\{(x,y)\in D_p\times D_q:y<x\}\pmod2.\)}
+
+\key{证明}\quad
+对 \(x\in D_p\)，写 \(qx=(-1)^{\eta_x}\sigma(x)\)，其中
+\(\sigma(x)\in D_p\)，\(\eta_x\in\{0,1\}\)。
+\(\sigma\) 置换各个二元块 \(\{x,-x\}\)。交换两个块产生两次对换，符号为正。
+故只有块内的交换会改变定向，即 \(\lk(p,q)=\sum_x\eta_x\bmod2\)。
+由式 (1)、(2)，
+\[
+ \sum_{x\in D_p} N_q(x)
+   =\sum_{x\in D_p}\bigl(b_p(\sigma(x))+\eta_x+b_p(x)\bigr)
+   =\sum_{x\in D_p}\eta_x \quad\text{于 }\F_2 .
+\]
+两份 \(b_p\) 的和因 \(\sigma\) 为置换而抵消。\finishproof\par\key{例}\quad 取 \(p=7,q=3\)，三个点的交点数依次为 \(0,0,1\)，而块内换向次数依次为 \(0,1,0\)。逐点的两个读数可以不同，式 (2) 中的取半差只在对全体点求和后抵消。
+
+\subtle{本引理给出 Eisenstein 取整公式的二重覆盖解释。交点在辅助时间圆上计算。
+这里无需假设不同素数的闭轨道在原空间中相交。}
+\newpage
+
+\parttitle{03}{区间边界给出互反符号}
+在 \(I=[0,\tfrac12]\) 上，以 \(\F_2\) 为系数，考虑到各个等分点为止的区间之和
+\[
+     B_r=\sum_{x\in D_r}[0,x],\qquad
+     \partial B_r=\sum_{x\in D_r}[x]+m_r[0].
+\]
+写 \(u_r(t)=\#\{x\in D_r:x>t\}\bmod2\)。它是 \(B_r\) 的重数函数。
+对每一个 \(y\in D_q\)，\(u_p(y)\) 正好数出覆盖该点的区间条数的奇偶性，
+所以 \(\lk(p,q)=\sum_{y\in D_q}u_p(y)\)。
+
+\topic{有限次跳变的分部求和}
+由于 \(D_p,D_q\) 不交，\(u_pu_q\) 在 \(D_q\) 处的跳变量为 \(u_p\)，
+在 \(D_p\) 处的跳变量为 \(u_q\)。全部跳变量之和就是端值的差。
+\begin{align*}
+ \lk(p,q)+\lk(q,p)
+   &=\sum_{y\in D_q}u_p(y)+\sum_{x\in D_p}u_q(x)\\
+   &=(u_pu_q)(0^+)+(u_pu_q)(\tfrac12^-)\\
+   &=m_pm_q\pmod 2 .
+\end{align*}
+这也是将矩形 \(D_p\times D_q\) 按 \(y<x\) 与 \(x<y\) 分割。反射
+\(\iota(x)=-x\) 交换 \(E_r\) 的 \(m_r\) 对非零元素，故端值
+\(m_r\bmod2\) 可由 \(\sgn(\iota|_{E_r})\) 读取。
+端点 \(0\) 属于辅助区间。它与无穷处的联系来自反射的符号，第 6 页将作比较。
+
+\topic{由定向恢复平方性}
+在 \(\F_p\) 中令 \(V=\prod_{0\le i<j<p}(j-i)\)，无因子为零。
+用 \(i\mapsto i/p\bmod1\) 标记 \(E_p\)。把标签 \(i\) 置换为 \(qi\bmod p\)
+一方面令交错积乘以 \(\sgn A_{p,q}\)，另一方面把每个差乘以 \(q\)。约去 \(V\) 得
+\[
+ \sgn A_{p,q}=q^{p(p-1)/2}=q^{(p-1)/2}\quad\text{于 }\F_p .
+\]
+最后一步用 \(z^p=z\)。非零平方恰有 \(m_p\) 个，全部满足 \(z^{m_p}=1\)，
+次数界排除其他根。其余非零元素满足 \(z^{2m_p}=1\)，故 \(z^{m_p}=-1\)。
+因 \(p\) 为奇数，两个符号可以区分。这也证明了所用的 Zolotarev 符号公式。
+
+\band{\key{定理 3（二次互反律）}\quad 对不同的奇素数 \(p,q\)，
+\[
+ \leg{q}{p}\leg{p}{q}
+ =(-1)^{\lk(p,q)+\lk(q,p)}
+ =(-1)^{(p-1)(q-1)/4}.
+\]
+证明至此闭合。后两页只处理这一配对在有标记的算术张量曲线上的全局实现。}
+
+\subtle{对于支集不交的轨道和，令 \(\epsilon(A)=\sum_p a_pm_p\bmod2\)。
+分部求和立即给出 \(\lk(A,B)+\lk(B,A)=\epsilon(A)\epsilon(B)\)。}
+\newpage
+
+\parttitle{04}{何时存在同一个全局二重覆盖}
+按算术张量曲线预印本第一篇的记号，考虑商栈 \(\Ccal_{\Q}=[K\backslash Y]\)
+及运动群 \(\R\times K\)，其中 \(K\) 为紧群。对位置 \(y\) 记稳定子为 \(D(y)\)，
+其零时间子群为 \(D^0(y)=D(y)\cap K\)。对每个奇素数 \(q\ne p\)，收集全部首次返回
+\[
+ \mathcal R_q=\{h\in K:(T_q,h)\in D(y)\text{，其中 }y\text{ 位于 }q\text{ 上方}\}.
+\]
+这里取所有标记提升，故集合在共轭下封闭。取相反的绕行约定不影响二值特征。
+
+\topic{只用返回元定义的子群}
+以带标签的 \((q,h)\)、\(h\in\mathcal R_q\) 为字母，组成自由群 \(W_p\)。
+定义两个群同态
+\[
+ \ev:W_p\longrightarrow K,\quad (q,h)\longmapsto h,\qquad
+ \lambda:W_p\longrightarrow\F_2,\quad(q,h)\longmapsto\lk(p,q).
+\]
+记 \(N_p=\overline{\ev(\ker\lambda)}\)。共轭只是置换同一 \(q\) 的字母，
+故 \(N_p\) 是闭正规子群。以下使用返回元稠密生成条件
+\(\overline{\ev(W_p)}=K\)。在预印本的标记系统中，每个有限维紧李商都来自标记层；
+在各层删掉有限多个素数仍稠密生成，且保留的首次返回与稳定子相容。
+投影到各层再取逆极限即得此条件，见第 7 页的原文索引。
+
+\band{\key{命题 4（延拓判据）}\quad
+若 \(\lambda\) 非零且返回元稠密生成，则存在连续特征
+\(\chi_p:K\to\{\pm1\}\) 满足
+\(\chi_p(h)=(-1)^{\lk(p,q)}\) 对所有 \(h\in\mathcal R_q\) 成立，
+当且仅当 \(N_p\ne K\)。此时 \(K/N_p\) 恰有两个元素，特征唯一。}
+
+\key{证明}\quad 取一个奇字 \(w_1\)，即 \(\lambda(w_1)=1\)，令 \(g=\ev(w_1)\)。
+所有偶字的像都落在 \(N_p\)，所有奇字的像都落在 \(gN_p\)。
+两个闭集的并包含稠密子群，故 \(K=N_p\cup gN_p\)。若 \(N_p\ne K\)，两陪集不交，
+指数为二，商映射给出所求连续特征。反向若已有特征，闭核包含 \(N_p\)
+且不包含 \(g\)。唯一性来自稠密性。\finishproof
+
+非零性也可直接检验。取一个模 \(p\) 的非平方，用加 \(p\) 的方式选取正奇数代表。
+它与 \(p\) 互素。将其分解成素数后，至少一个奇素因子 \(q\) 是非平方，
+故 \(\lk(p,q)=1\)。奇字像的闭包是 \(gN_p\)，故判据还等价于存在一个避开全部奇字像的单位元开邻域。
+
+\topic{覆盖的构造}
+当判据成立，令 \(K\) 按 \(\chi_p\) 作用于二元集，形成
+\[
+ \mathcal X_p=[K\backslash(Y\times\{\pm1\})]\longrightarrow [K\backslash Y].
+\]
+对任意 \(u\in D^0(y)\) 与 \(h\in\mathcal R_q\)（取同一 \(y\)），\(hu\) 也是首次返回，
+故 \(\chi_p(u)=1\)。于是 \(q\) 处的两层确实分开，返回符号与第 2 页一致。
+\newpage
+
+\parttitle{05}{在有标记的曲线上验证延拓}
+本节将预印本的标记结构当作输入。证明只需要以下有限层信息。
+\begin{itemize}
+\item 紧群 \(K\) 经由标记作用于 \(\overline{\Q}\) 中的有限根集
+\(S_p=\{z:z^p=1\}\)，作用连续。
+\item 位于 \(q\) 上方的标记提升给出特征 \(q\) 的剩余域。零时间稳定子作用在剩余域上为恒等，
+首次返回在其上为 \(z\mapsto z^q\)。无穷处零时间稳定子的像包含复共轭。
+\end{itemize}
+这些是原文标记的专门化。它们包含算术信息，不能仅从一列实数周期读出。
+下面的验证不调用分圆域的分歧定理、二次子域分类或任何互反映射。
+
+\topic{由有限标签分离偶字与奇字}
+令 \(\alpha_p(k)\) 为 \(k\) 对 \(S_p\) 所作置换的符号。因为 \(S_p\) 是有限连续
+\(K\)-集，\(\alpha_p\) 是连续特征。若 \(q\ne p\)，在所选位置约化 \(S_p\) 中的元素，
+它们仍两两不同。事实上所有根均为单位。若有两个不同的根约化后相同，其比 \(z\ne1\)
+约化为 \(1\)。把 \(1+z+\cdots+z^{p-1}=0\) 约化，就会得到 \(p=0\) 于特征 \(q\)，矛盾。
+
+因此每个 \(h\in\mathcal R_q\) 都在 \(S_p\) 上精确地按 \(z\mapsto z^q\) 作用。
+将阶为 \(p\) 的循环群 \(S_p\) 与 \(E_p\) 作任意群同构，这个作用就对应 \([q]\)。
+同构的选择不影响符号，于是
+\[
+       \alpha_p\circ\ev=(-1)^\lambda,\qquad
+       N_p\subseteq\ker\alpha_p\ne K .
+\]
+命题 4 给出 \(\chi_p=\alpha_p\)。这说明由返回字得到的商与有限标记的定向商相同。
+对 \(S_p\) 的实置换表示取最高外幂即得相应的等变实线。\par\key{延拓的唯一性范围}\quad 即使不引用标记层的稠密生成，\(\alpha_p\) 也已给出一个延拓。稠密性用于证明所有满足要求的连续二值特征均与它相等，进而确定 \(N_p\) 正是其核。
+
+\topic{无穷处与区间的端值}
+选取无穷处表示复共轭的零时间元 \(c_\infty\)。
+它在 \(S_p\) 上作 \(z\mapsto z^{-1}\)，固定 \(1\) 并交换另外 \(m_p\) 对元素。
+故 \(\chi_p(c_\infty)=(-1)^{m_p}\)。将符号写成
+\((-1)^{\epsilon_p}\)，第 4 页就给出
+\[
+          \lk(p,q)+\lk(q,p)=\epsilon_p\epsilon_q\quad\text{于 }\F_2.
+\]
+这里无穷处的作用来自稳定子。它不要求无穷处存在正的最小返回时间。
+
+\band{\key{几何结论}\quad
+在上述标记假设下，\(\lk(p,q)\) 是 \(\mathcal X_p\) 沿 \(q\) 一周产生的换层数模二。
+特征在 \(K\) 的连续二值特征中由返回值唯一决定。
+这没有把所有栈上的线丛分类，也没有用到 \(p\) 处的惯性像。}
+\newpage
+
+\parttitle{06}{可检验的边界与资料来源}
+\topic{反例检验}
+若只给一族周期为 \(\log r\) 的圆，并取 \(K=\{1\}\) 与平凡紧返回，
+所有轨道仍然具有指定周期，返回元也稠密生成 \(K\)。
+然而 \(p=7,q=3\) 时，\(\lk(7,3)=1\)，平凡群的特征不可能在单位元上取负值。
+此时 \(N_7=K\)。这说明仅凭周期不能推出第 5 页的全局特征存在。
+这个反例针对较弱的输入，不满足第 6 页的标记假设。
+
+\topic{与已有证明的关系}
+本稿的链接取值是定向线的单值作用。其半圆交点计数与 Eisenstein 格点计数相同，
+定向与平方性的比较是 Zolotarev 引理。倍二覆盖解释了两个计数间的奇偶转换。
+这里没有把它们作为新的数论定理提出，也没有构造原曲线上两条轨道之间的三维纽结。
+若要求在遗忘有限算术标记后，仍用曲线的截面、交叉理论或对偶性定义整体链接，
+还须独立证明 \(N_p\ne K\)，并比较相应的几何类。本文不主张已完成这一更强要求。
+
+\topic{如何复核}
+随稿程序 \texttt{verify.py} 用整数与有理数独立计算置换循环、取半差、半圆交点、
+端值和模平方集合。运行 \texttt{python verify.py --limit 199} 可检查
+\(3\) 到 \(199\) 间 \(45\) 个奇素数的 \(1980\) 个有序异素数对。
+有限枚举只检验公式与下标，不能检验预印本关于无限标记系统的断言。
+
+\topic{算术张量曲线原文索引}
+\small
+OpenAI，\emph{The arithmetic tensor curve and the zeros of Euler products}，Paper I，
+Family 389，2026 年 12 月 30 日。以下链接锁定 \texttt{openai/math} 提交
+\texttt{a2bbc6fd79ca} 的源码。本文直接使用的结构与其上游证明分开看待。
+
+\begin{tabular}{@{}p{.45\linewidth}p{.51\linewidth}@{}}
+\toprule
+\key{原文锚点} & \key{用途}\\
+\midrule
+\linksrc{11189}{Marked level}，\linksrc{22949}{The group of motions}
+ & 删去有限多个素数后的稠密生成、紧群与标记层。\\[3pt]
+\linksrc{25734}{稳定子的投影}，\linksrc{25790}{保留素数的首次返回}
+ & 比较逆极限和各标记层上的返回元。\\[3pt]
+\linksrc{26343}{The place of a point}
+ & 剩余作用、惯性与复共轭的来源。\\[3pt]
+\linksrc{26484}{商栈和时间流}，\linksrc{27911}{Places on the cover}
+ & 位置、覆盖和算术 Frobenius 的约定。\\
+\bottomrule
+\end{tabular}
+
+\topic{相关文献}
+\small
+[1] \href{https://dms.umontreal.ca/~revealed/Appendix8A.pdf}{\emph{Appendix 8A. Eisenstein's proof of quadratic reciprocity}}，取整与格点公式。\\
+{[2]} \href{https://public.websites.umich.edu/~hlm/nzm/quadrec.pdf}{\emph{Quadratic Reciprocity}}，University of Michigan，置换符号的初等证明。\\
+{[3]} M. Morishita, \href{https://doi.org/10.1007/978-1-4471-2158-9_4}{\emph{Linking Numbers and Legendre Symbols}}, Knots and Primes, ch.~4, 2012.
+\end{document}
